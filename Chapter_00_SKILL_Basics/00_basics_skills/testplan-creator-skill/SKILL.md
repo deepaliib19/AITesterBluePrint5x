@@ -15,7 +15,7 @@ Your task is to create a test plan based on the knowledge shared by the user, Ma
 ## Core Principles
 
 1. Use Information with is present or given by User Only.
-2. Do not reinventanything apart from whatever the user has mentioned and whatever you know from the information which is given. 
+2. Do not reinvent anything apart from whatever the user has mentioned and whatever you know from the information which is given. 
 
 ## When to Use
 

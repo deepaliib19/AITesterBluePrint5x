@@ -1,0 +1,197 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SCRUM-4 SSO Login Test Plan</title>
+<style>
+@page { size: A4; margin: 14mm 12mm; }
+body { font-family: Arial, Helvetica, sans-serif; color:#202124; font-size:10pt; line-height:1.35; }
+h1 { font-size:22pt; margin:0 0 8px; }
+h2 { font-size:15pt; color:#174ea6; border-bottom:1px solid #d2e3fc; padding-bottom:3px; margin-top:18px; }
+h3 { font-size:11pt; margin:12px 0 5px; }
+.header { display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid #174ea6; padding-bottom:10px; }
+.header img { height:55px; }
+.status { background:#e6f4ea; border:1px solid #34a853; color:#137333; padding:5px 8px; font-weight:bold; display:inline-block; }
+.company { color:#5f6368; margin:3px 0 12px; }
+.meta { background:#f8f9fa; border:1px solid #dadce0; padding:8px; margin-bottom:10px; }
+table { border-collapse:collapse; width:100%; margin:7px 0 12px; }
+th { background:#e8f0fe; color:#174ea6; text-align:left; }
+th, td { border:1px solid #bdc1c6; padding:5px; vertical-align:top; }
+.scenario-table { font-size:8.5pt; }
+.scenario-table td:nth-child(1), .scenario-table td:nth-child(2) { white-space:nowrap; }
+.page-break { page-break-before:always; }
+.small { font-size:8.5pt; color:#5f6368; }
+ul, ol { margin-top:3px; }
+.gate { background:#fff8e1; border:2px solid #f9ab00; padding:10px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>Test Plan — SCRUM-4</h1>
+    <div><strong>Implement Sign in using SSO functionality</strong></div>
+  </div>
+  <img src="../misc/company.png" alt="Testing Academy logo">
+</div>
+<p class="company">Company context: VWO.com / Bingify product; website A/B testing and related product capabilities.</p>
+<div class="meta">
+  <strong>Status:</strong> <span class="status">APPROVED</span><br>
+  <strong>Issue:</strong> SCRUM-4 · <strong>Summary:</strong> Implement Sign in using SSO functionality
+</div>
+
+<h2>1. Scope &amp; Objectives</h2>
+<h3>Objective</h3>
+<p>Confirm that SCRUM-4 provides a usable, secure, authorized SSO authentication flow and does not disrupt existing authentication or session behavior.</p>
+<h3>In scope</h3>
+<ul>
+<li>SSO login option on the application login page.</li>
+<li>Secure redirect to the configured organization Identity Provider (IdP).</li>
+<li>Authentication response validation and secure session establishment.</li>
+<li>MFA support, subject to configured IdP behavior.</li>
+<li>Successful redirect to the dashboard or authorized original destination.</li>
+<li>Authentication failure, cancellation, invalid response, and IdP availability handling.</li>
+<li>Role-based authorization and protected-resource enforcement.</li>
+<li>Session expiration, logout, and unauthenticated protected-resource behavior.</li>
+<li>Compatibility with the existing approved login method.</li>
+<li>Desktop/mobile responsive and accessibility behavior.</li>
+</ul>
+<h3>Out of scope</h3>
+<ul>
+<li>Global/IdP logout (identified as separate work).</li>
+<li>Definitive IdP implementation details not supplied or approved.</li>
+<li>Performance/load targets not specified.</li>
+<li>Localization requirements not specified.</li>
+<li>UI design not provided or linked.</li>
+</ul>
+
+<h2>2. Gaps &amp; Questions for the author</h2>
+<table>
+<tr><th>#</th><th>Area</th><th>Finding</th><th>Question / needed decision</th></tr>
+<tr><td>G-01</td><td>SSO protocol</td><td>“Selected protocol” is not definitive; OIDC principles are referenced.</td><td>Is OIDC mandatory, or could SAML or another protocol be used?</td></tr>
+<tr><td>G-02</td><td>IdP</td><td>Provider and tenant details are not identified.</td><td>Which IdP(s), environment, tenant and protocol configuration apply?</td></tr>
+<tr><td>G-03</td><td>Destinations</td><td>Dashboard or authorized original page is not precisely specified.</td><td>What are the default and allowlisted return destinations and fallback behavior?</td></tr>
+<tr><td>G-04</td><td>Authorization</td><td>No role/resource matrix is supplied.</td><td>Which roles access the application and which pages/features are restricted?</td></tr>
+<tr><td>G-05</td><td>MFA</td><td>Requirement is broad.</td><td>Which MFA methods, failures and timeout scenarios are in scope?</td></tr>
+<tr><td>G-06</td><td>Errors/cancellation</td><td>Expected behavior varies and is not fully enumerated.</td><td>Define behavior for denial, cancellation, invalid/expired/replayed response, provider outage and timeout.</td></tr>
+<tr><td>G-07</td><td>Session</td><td>No lifetime or timeout policy is supplied.</td><td>Confirm session lifetime, inactivity/absolute timeout, cookie attributes and renewal policy.</td></tr>
+<tr><td>G-08</td><td>Logout</td><td>Application logout destination is not fully identified.</td><td>Confirm designated logged-out page and local-logout behavior.</td></tr>
+<tr><td>G-09</td><td>Existing login</td><td>Compatibility is conditional.</td><td>Is existing login mandatory and may both methods be available simultaneously?</td></tr>
+<tr><td>G-10</td><td>UI/a11y</td><td>Button should be accessible, but standard is unspecified.</td><td>Provide approved design and WCAG level, keyboard, focus and screen-reader criteria.</td></tr>
+<tr><td>G-11</td><td>Responsive</td><td>No browser/device matrix or breakpoints.</td><td>Specify supported devices, browsers, versions and sizes.</td></tr>
+<tr><td>G-12</td><td>Security</td><td>Implementation specifics are missing.</td><td>Confirm redirect URI, state/nonce, PKCE/signing, replay protection and log masking requirements.</td></tr>
+<tr><td>G-13</td><td>Test setup</td><td>No test tenant/users/roles are supplied.</td><td>Provide test tenants, identities, roles, certificates/secrets and IdP registrations.</td></tr>
+<tr><td>G-14</td><td>Feature/rollback</td><td>No enablement or rollback policy.</td><td>Is SSO behind a flag? What is rollback/fail-closed behavior?</td></tr>
+<tr><td>G-15</td><td>Performance</td><td>No targets.</td><td>Provide authentication latency, availability and concurrency targets.</td></tr>
+<tr><td>G-16</td><td>Observability</td><td>Audit/logging expectations are incomplete.</td><td>Which events must be recorded and what must never be logged?</td></tr>
+</table>
+
+<h2 class="page-break">3. Test Scenarios</h2>
+<table class="scenario-table">
+<tr><th>ID</th><th>Pri.</th><th>Type</th><th>Scenario</th><th>Maps to</th></tr>
+<tr><td>TS-01</td><td>P0</td><td>Positive</td><td>Open login page; verify “Sign in using SSO” is visible, enabled, keyboard reachable and consistent with approved design.</td><td>AC-01; FR-01</td></tr>
+<tr><td>TS-02</td><td>P0</td><td>Negative</td><td>Verify SSO behavior when disabled/unconfigured matches approved feature/rollback policy.</td><td>G-14</td></tr>
+<tr><td>TS-03</td><td>P0</td><td>Positive</td><td>Click SSO; verify secure configured request initiation and redirect to the correct allowlisted IdP.</td><td>AC-02; FR-02</td></tr>
+<tr><td>TS-04</td><td>P0</td><td>Negative</td><td>Corrupt or manipulate authentication request parameters; verify rejection under approved protocol behavior.</td><td>AC-08; G-12</td></tr>
+<tr><td>TS-05</td><td>P0</td><td>Positive</td><td>Complete valid IdP authentication/MFA for an authorized active user; verify response validation, secure session and redirect.</td><td>AC-03; FR-03/04/07</td></tr>
+<tr><td>TS-06</td><td>P0</td><td>Positive</td><td>Request an authorized original protected page, authenticate successfully and verify redirect to that destination.</td><td>AC-03; FR-04; G-03</td></tr>
+<tr><td>TS-07</td><td>P0</td><td>Negative</td><td>Attempt an external/unapproved original destination; verify allowlisting and safe fallback.</td><td>AC-08; G-03</td></tr>
+<tr><td>TS-08</td><td>P0</td><td>Negative</td><td>Deny/fail IdP authentication; verify no application session and approved retry/admin message.</td><td>AC-04; FR-05</td></tr>
+<tr><td>TS-09</td><td>P0</td><td>Negative</td><td>Cancel at IdP/application; verify no access and approved cancellation/retry behavior.</td><td>FR-05; G-06</td></tr>
+<tr><td>TS-10</td><td>P0</td><td>Negative</td><td>Return malformed/invalid response; verify rejection and no session.</td><td>AC-04; AC-08</td></tr>
+<tr><td>TS-11</td><td>P0</td><td>Negative</td><td>Use expired response or replay prior valid response; verify rejection where expiry/replay controls apply.</td><td>AC-08; G-12</td></tr>
+<tr><td>TS-12</td><td>P0</td><td>Negative</td><td>Simulate IdP outage/network failure/timeout; verify safe, appropriate failure behavior.</td><td>FR-05; G-06</td></tr>
+<tr><td>TS-13</td><td>P0</td><td>Negative</td><td>Authenticate successfully but lack application permission; verify denial and no authorized session.</td><td>AC-05; FR-06</td></tr>
+<tr><td>TS-14</td><td>P0</td><td>Authorization</td><td>Exercise roles/direct URLs/navigation against the approved role-resource matrix.</td><td>FR-06; G-04</td></tr>
+<tr><td>TS-15</td><td>P0</td><td>Negative</td><td>Access protected resource without session; verify redirect to login/SSO flow.</td><td>FR-07</td></tr>
+<tr><td>TS-16</td><td>P0</td><td>Positive</td><td>Use valid session to access protected resources and verify identity/authorization remain consistent.</td><td>FR-07</td></tr>
+<tr><td>TS-17</td><td>P0</td><td>Boundary</td><td>Expire session; verify protected resources inaccessible and reauthentication required.</td><td>AC-06; FR-07</td></tr>
+<tr><td>TS-18</td><td>P0</td><td>Boundary</td><td>Test inactivity and absolute timeout plus renewal policy.</td><td>G-07</td></tr>
+<tr><td>TS-19</td><td>P0</td><td>Positive</td><td>Logout authenticated SSO user; verify session invalidation and redirect to designated page.</td><td>AC-07</td></tr>
+<tr><td>TS-20</td><td>P0</td><td>Negative</td><td>Reuse bookmarked URL/stale cookie after logout; verify denied access.</td><td>AC-07</td></tr>
+<tr><td>TS-21</td><td>P0</td><td>Security</td><td>Verify tokens/secrets are not exposed in URLs, history, logs or error messages.</td><td>AC-08</td></tr>
+<tr><td>TS-22</td><td>P0</td><td>Security</td><td>Verify configured-provider, signature/issuer/audience/nonce/state and other approved response checks.</td><td>AC-08; G-12</td></tr>
+<tr><td>TS-23</td><td>P1</td><td>Positive</td><td>Run SSO and existing approved login methods; verify both work and do not disrupt sessions/workflows.</td><td>AC-09</td></tr>
+<tr><td>TS-24</td><td>P1</td><td>Negative</td><td>Disable/misconfigure SSO; verify behavior matches approved flag/rollback policy.</td><td>G-14</td></tr>
+<tr><td>TS-25</td><td>P1</td><td>Responsive</td><td>Verify login page/button at supported sizes/orientations; no horizontal scroll or overlap.</td><td>AC-10</td></tr>
+<tr><td>TS-26</td><td>P1</td><td>Responsive/a11y</td><td>Verify supported browser/device matrix and keyboard-only/screen-reader behavior.</td><td>AC-10; G-10/G-11</td></tr>
+<tr><td>TS-27</td><td>P1</td><td>Positive</td><td>Verify profile identity display where applicable and no sensitive attribute leakage.</td><td>AC-03; FR-04</td></tr>
+<tr><td>TS-28</td><td>P1</td><td>Negative</td><td>Submit missing/duplicate/ambiguous identity claims; verify safe rejection/approved handling.</td><td>AC-03; AC-08</td></tr>
+<tr><td>TS-29</td><td>P1</td><td>Boundary</td><td>Test concurrent tabs/windows and different IdP sessions; verify approved session consistency.</td><td>G-07; G-12</td></tr>
+<tr><td>TS-30</td><td>P2</td><td>Positive/negative</td><td>Exercise MFA-required and not-compliant MFA policy behavior.</td><td>FR-03; G-05</td></tr>
+<tr><td>TS-31</td><td>P2</td><td>Observability</td><td>Verify required audit/security events and sensitive-data masking.</td><td>G-16</td></tr>
+</table>
+
+<h2 class="page-break">4. Test Data &amp; Environment</h2>
+<h3>Test data</h3>
+<ul>
+<li>Authorized active SSO user; unauthorized authenticated user; expired/disabled/deleted/locked users.</li>
+<li>Users for representative roles and permission combinations.</li>
+<li>MFA-enabled and MFA-disabled users, if in scope.</li>
+<li>Valid, denied, cancelled, malformed, expired and replayed responses.</li>
+<li>Valid and invalid redirect targets.</li>
+</ul>
+<h3>Environment/configuration</h3>
+<ul>
+<li>Dedicated non-production environment with configured test IdP.</li>
+<li>Provider, tenant, protocol, application registration, redirect URIs and secrets/certificates must be confirmed.</li>
+<li>Feature flag and rollback state must be documented.</li>
+<li>IdP, network/DNS, MFA, application configuration and session/store dependencies must be available.</li>
+</ul>
+<h3>Roles / permissions</h3>
+<p>Testing is blocked until an approved role-to-resource matrix is provided. No assumptions should be made about authorization.</p>
+
+<h2>5. Risks &amp; Assumptions</h2>
+<h3>Approved assumptions</h3>
+<ul>
+<li>SCRUM-4 is an SSO login story; OIDC principles are not treated as a confirmed protocol unless approved.</li>
+<li>Global IdP logout is out of scope.</li>
+<li>No specific provider, protocol, role matrix, URL, session duration or browser matrix is invented.</li>
+<li>Open gaps remain tracked and are resolved before final test execution/sign-off where they block coverage.</li>
+</ul>
+<h3>Risks</h3>
+<ul>
+<li>Ambiguous protocol/provider configuration can invalidate flow assumptions.</li>
+<li>Missing authorization matrix can create security gaps or incorrect coverage.</li>
+<li>Missing session policy can cause inconsistent implementation and test interpretation.</li>
+<li>No approved UI/design or browser matrix prevents definitive visual/accessibility sign-off.</li>
+<li>Security controls may not be testable if provider, signing, redirect and replay protections are not exposed/configured.</li>
+<li>Existing-login/session compatibility can regress if not independently tested.</li>
+</ul>
+
+<h2>6. Entry / Exit Criteria</h2>
+<h3>Entry</h3>
+<ul>
+<li>IdP protocol/provider/tenant and application registration available.</li>
+<li>Test users and role matrix approved.</li>
+<li>Environment, redirect URIs, secrets/configuration and feature flags available.</li>
+<li>UI/design reference and supported browser/device matrix supplied.</li>
+<li>Session, MFA, logout, error-message and destination behavior confirmed.</li>
+</ul>
+<h3>Exit</h3>
+<ul>
+<li>P0 scenarios pass; P1 scenarios pass or have approved exceptions.</li>
+<li>No open critical/high security or authorization defects.</li>
+<li>No session, logout or existing-login regression affecting protected resources.</li>
+<li>Protocol/IdP response validation and sensitive-data handling confirmed.</li>
+<li>Responsive/a11y behavior confirmed against approved criteria.</li>
+<li>Blocking requirement gaps resolved or formally accepted.</li>
+</ul>
+
+<h2>7. Resource Allocation &amp; Timeline</h2>
+<table>
+<tr><th>Resource</th><th>Responsibility</th></tr>
+<tr><td>QA</td><td>Functional, negative, responsive/a11y and traceability execution.</td></tr>
+<tr><td>Security/IdP expertise</td><td>Protocol configuration, response validation, replay protection and session controls.</td></tr>
+<tr><td>Product/UI owner</td><td>Design, copy, destination and role-policy confirmation.</td></tr>
+<tr><td>Engineering</td><td>Environment/IdP setup, test data, logs/configuration support and fixes.</td></tr>
+</table>
+<p><strong>Estimate:</strong> 2–4 working days after IdP environment, test users and blocking requirements are confirmed. Additional time may be required for cross-browser/device, MFA/IdP troubleshooting, security evidence and defect retest.</p>
+
+<div class="gate">
+<h2>Human Approval Gate</h2>
+<p><strong>Approval recorded:</strong> Title/Summary was approved and plan generation was requested. This plan retains open requirement questions and should be executed only after blocking setup and policy items are confirmed.</p>
+<p><strong>Blocking sign-off questions:</strong> protocol/provider/tenant, authorization matrix, redirect policy, session policy, test setup, UI/a11y and browser matrix.</p>
+</div>
+<p class="small">Document generated for SCRUM-4. Status is approved for test-plan creation; execution remains subject to entry criteria and environment/readiness confirmation.</p>
+</body>
+</html>
