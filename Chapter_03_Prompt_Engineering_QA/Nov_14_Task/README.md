@@ -5,16 +5,16 @@
 1. Analyze requirements and design test coverage.
 2. Plan and execute smoke/regression testing.
 3. Reproduce observations and create defect reports.
-4. Validate banking APIs and integration responses.
-5. Perform reconciliation and financial data/ledger checks.
+4. Track defects through triage and closure.
+5. Design and maintain test cases.
 
 Each task has a reusable prompt in RICE-POT, CLEAR, CRISP, and STAR format in its own Markdown file:
 
 - [Task 1 — Requirements Analysis and Test Coverage](01_requirements_test_coverage.md)
 - [Task 2 — Smoke and Regression Execution](02_smoke_regression_execution.md)
 - [Task 3 — Defect Reproduction and Reporting](03_defect_reporting.md)
-- [Task 4 — API and Integration Validation](04_api_integration_validation.md)
-- [Task 5 — Reconciliation and Data Integrity](05_reconciliation_data_integrity.md)
+- [Task 4 — Defect Tracking](04_defect_tracking.md)
+- [Task 5 — Test-Case Design and Maintenance](05_test_case_design.md)
 
 ## Common placeholders
 
