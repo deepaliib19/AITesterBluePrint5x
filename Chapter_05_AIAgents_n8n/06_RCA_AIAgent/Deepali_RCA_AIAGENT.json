@@ -1,0 +1,141 @@
+{
+  "name": "Deepali_RCA_AIAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "jira:issue_created"
+        ],
+        "additionalFields": {
+          "filter": "issuetype = Bug AND (labels = RCA OR labels = RCA_PERFORM) AND assignee = \"deepali basapure\""
+        }
+      },
+      "id": "8be1cb61-e7a0-483f-9a01-95d6989cbcc4",
+      "name": "Jira Trigger",
+      "type": "n8n-nodes-base.jiraTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        32
+      ],
+      "webhookId": "dd78090e-754e-4572-bfa4-f52beb1bbc1c",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "KLAYIp2uZMQk7MFy",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Jira issue {{ $json.issue.key }}\nSummary: {{ $json.issue.fields.summary }}\nPriority: {{ $json.issue.fields.priority ? $json.issue.fields.priority.name : \"n/a\" }}\nLabels: {{ $json.issue.fields.labels.join(\", \") }}\nCreated: {{ $json.issue.fields.created }}\nDescription:\n{{ $json.issue.fields.description }}",
+        "options": {
+          "systemMessage": "You are a QA/engineering assistant that writes a Root Cause Analysis (RCA) comment for a production bug, to help the assignee investigate. Use ONLY the information in the ticket; never invent facts, commits or logs. Write a concise plain-text comment with these sections: 1) Issue summary, 2) Impact, 3) Likely root-cause hypotheses (ranked, each marked as a hypothesis), 4) Evidence found in the ticket, 5) Missing information to confirm the cause (logs, deploy time, recent commits, repro steps), 6) Suggested next steps. Start with \"RCA (AI-generated analysis)\". Output only the final comment text, ready to post as-is."
+        }
+      },
+      "id": "4c0bee72-a320-43e0-9ddd-01aea86920f5",
+      "name": "RCA Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "d2754e25-04b2-4b2a-94da-51b03e3b5424",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        256
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "z8LvIjNjZ8WdGflS",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "issueComment",
+        "issueKey": "={{ $('Jira Trigger').item.json.issue.key }}",
+        "comment": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "27224660-bf9d-498a-9dc1-475644cdb618",
+      "name": "Add RCA comment to Jira issue",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        880,
+        32
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "KLAYIp2uZMQk7MFy",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Jira Trigger": {
+      "main": [
+        [
+          {
+            "node": "RCA Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RCA Agent": {
+      "main": [
+        [
+          {
+            "node": "Add RCA comment to Jira issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RCA Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "5cffa01c-5fa0-4e4c-9e21-76c9d181c581",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fbe15930d7e227642ac088134994d9fcd29d877cf096426c16458e796622c4"
+  },
+  "nodeGroups": [],
+  "id": "EeHudec4y3c3foLw",
+  "tags": []
+}
